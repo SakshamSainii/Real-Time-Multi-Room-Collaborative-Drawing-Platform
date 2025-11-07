@@ -54,7 +54,7 @@ Experience seamless real-time collaborative drawing with complete workspace isol
 
 **Step 1: Obtain Project Files**
 ```bash
-git clone <repository-url>
+git clone <(https://github.com/SakshamSainii/Real-Time-Multi-Room-Collaborative-Drawing-Platform)>
 cd collaborative-canvas
 ```
 
@@ -432,5 +432,6 @@ For technical issues or inquiries:
 **Important Note:** No external drawing libraries or frontend frameworks utilized. Complete vanilla implementation.
 
 ---
+
 
 **Experience Collaborative Drawing Across Multiple Workspaces! 🎨🚪**
