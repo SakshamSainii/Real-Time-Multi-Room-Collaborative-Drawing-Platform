@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Collaborative Canvas - Multi-Room</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="toolbar">
+        <div class="toolbar-section">
+            <h1 class="app-title">🎨 Collaborative Canvas</h1>
+            <div class="room-info" id="roomInfo">
+                <span class="room-badge">📍 <span id="currentRoomName">Main Canvas</span></span>
+            </div>
+        </div>
+
+        <div class="toolbar-section">
+            <div class="tool-group">
+                <button id="brushBtn" class="tool-btn active" title="Brush (B)">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
+                        <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path>
+                        <path d="M2 2l7.586 7.586"></path>
+                    </svg>
+                    Brush
+                </button>
+                <button id="eraserBtn" class="tool-btn" title="Eraser (E)">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 20H7L3 16l10-10 8 8-1 6z"></path>
+                        <path d="M16 2l6 6"></path>
+                    </svg>
+                    Eraser
+                </button>
+            </div>
+
+            <div class="control-group">
+                <label for="colorPicker">Color:</label>
+                <input type="color" id="colorPicker" value="#000000" title="Choose color">
+                <span id="colorDisplay" class="color-display"></span>
+            </div>
+
+            <div class="control-group">
+                <label for="strokeWidth">Width:</label>
+                <input type="range" id="strokeWidth" min="1" max="50" value="3" title="Stroke width">
+                <span id="widthDisplay" class="width-display">3</span>
+            </div>
+
+            <div class="tool-group">
+                <button id="undoBtn" class="action-btn" title="Undo (Ctrl+Z)">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 7v6h6"></path>
+                        <path d="M21 17a9 9 0 00-9-9 9 9 0 00-6 2.3L3 13"></path>
+                    </svg>
+                    Undo
+                </button>
+                <button id="redoBtn" class="action-btn" title="Redo (Ctrl+Y)">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 7v6h-6"></path>
+                        <path d="M3 17a9 9 0 019-9 9 9 0 016 2.3l3 2.7"></path>
+                    </svg>
+                    Redo
+                </button>
+            </div>
+
+            <div class="tool-group">
+                <button id="switchRoomBtn" class="action-btn room-btn" title="Switch Room">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="14" width="7" height="7"></rect>
+                        <rect x="3" y="14" width="7" height="7"></rect>
+                    </svg>
+                    Rooms
+                </button>
+            </div>
+        </div>
+
+        <div class="toolbar-section">
+            <div class="user-info">
+                <div class="connection-status" id="connectionStatus">
+                    <span class="status-dot disconnected"></span>
+                    <span id="statusText">Connecting...</span>
+                </div>
+                <div class="user-count">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                    <span id="userCount">0</span> online
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="canvas-container">
+        <canvas id="drawingCanvas"></canvas>
+        <canvas id="cursorCanvas"></canvas>
+        
+        <div id="loadingOverlay" class="loading-overlay">
+            <div class="spinner"></div>
+            <p>Connecting to server...</p>
+        </div>
+    </div>
+
+    <div class="user-panel" id="userPanel">
+        <div class="user-panel-header">
+            <h3>Active Users</h3>
+            <button id="toggleUserPanel" class="toggle-btn">−</button>
+        </div>
+        <div class="user-list" id="userList">
+        </div>
+    </div>
+
+    <div id="roomModal" class="modal">
+        <div class="modal-content room-modal-content">
+            <h2>🚪 Select or Create Room</h2>
+            
+            <div class="room-section">
+                <h3>Create New Room</h3>
+                <div class="input-group">
+                    <input type="text" id="newRoomName" placeholder="Room name (e.g., Team Design)" maxlength="30">
+                    <button id="createRoomBtn" class="primary-btn">Create Room</button>
+                </div>
+            </div>
+
+            <div class="divider">OR</div>
+
+            <div class="room-section">
+                <h3>Join Existing Room</h3>
+                <div id="roomListContainer" class="room-list-container">
+                    <div class="loading-rooms">
+                        <div class="spinner-small"></div>
+                        <p>Loading rooms...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="room-section">
+                <button id="joinDefaultRoomBtn" class="secondary-btn full-width">
+                    Join Main Canvas (Default Room)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="usernameModal" class="modal">
+        <div class="modal-content">
+            <h2>Welcome to Collaborative Canvas!</h2>
+            <p>Enter your name to start drawing:</p>
+            <input type="text" id="usernameInput" placeholder="Your name" maxlength="20" autofocus>
+            <button id="joinBtn" class="join-btn">Continue</button>
+        </div>
+    </div>
+
+    <script src="utils.js"></script>
+    <script src="canvas.js"></script>
+    <script src="websocket.js"></script>
+    <script src="main.js"></script>
+</body>
+</html>
